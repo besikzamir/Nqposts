@@ -6,8 +6,10 @@
 #   "item_label": "טעות",                        # footer "<label> 1 מתוך 3"
 #   "cta": {"title", "subtitle", "footer"}}
 # Without --music a silent AAC track is added (Instagram expects an audio stream).
-import json, os, subprocess, sys
-from PIL import Image
+# Hook scene: text fully readable on frame 0, but frame 0 is already moving (punch-in settle,
+# impact shake ~0.5s, light sheen across the title, slow push); a progress line runs the whole reel.
+import json, math, os, subprocess, sys
+from PIL import Image, ImageChops, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nq_post import template_for
 import nq_design as D
@@ -44,15 +46,73 @@ def encode(frames, path):
     os.replace(tmp, path)
 
 
-def scene_frames(t, slide, kind, dur, t0, first):
+def ease(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def zoom(img, s, dx=0, dy=0):
+    """Crop-zoom by factor s >= 1 around the centre (plus a pixel offset), no borders."""
+    if s <= 1.0005 and not dx and not dy:
+        return img
+    cw, ch = W / s, H / s
+    x0 = max(0.0, min(W - cw, (W - cw) / 2 + dx))
+    y0 = max(0.0, min(H - ch, (H - ch) / 2 + dy))
+    return img.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))
+
+
+def sheen(img, el, k):
+    """A light band sweeping right-to-left across the hook title (k: 0..1), masked to the glyphs."""
+    if not 0 < k < 1:
+        return img
+    tw, th = el.img.size
+    band = Image.new("L", (tw, th), 0)
+    cx = int(tw * (1.15 - 1.3 * k))
+    d = ImageDraw.Draw(band)
+    for i in range(-110, 111, 6):  # soft slanted band
+        a = int(255 * (1 - abs(i) / 110) ** 1.5)
+        d.line([(cx + i + th * 0.35, 0), (cx + i - th * 0.35, th)], fill=a, width=7)
+    a = ImageChops.multiply(band, el.img.getchannel("A"))
+    lay = Image.new("RGBA", (tw, th), (255, 255, 255, 0))
+    lay.putalpha(a)
+    out = img.convert("RGBA")
+    out.alpha_composite(lay, (max(0, el.x), max(0, el.y)))
+    return out.convert("RGB")
+
+
+def hook_title(els):
+    """The hook title is the tallest text block in the cover's content stack (decor excluded)."""
+    cand = [e for e in els if e.img.height < H * 0.4]
+    return max(cand, key=lambda e: e.img.height) if cand else None
+
+
+def progress(img, frac, dark_bg):
+    """Thin progress line at the very top: moves from frame 0 and tells the viewer it is short."""
+    d = ImageDraw.Draw(img)
+    col = (255, 255, 255) if dark_bg else (20, 20, 22)
+    d.rectangle([W - int(W * frac), 0, W, 9], fill=col)  # fills right-to-left (Hebrew)
+    return img
+
+
+def scene_frames(t, slide, kind, dur, t0, first, total=15.0, dark_bg=True):
     els = t.elements(slide, kind)
+    title = hook_title(els[len(t.decor(slide, kind)):]) if first else None
     for f in range(int(round(dur * FPS))):
         ts = f / FPS
         # the hook scene starts fully drawn so the first frame already carries the message
         img = t.render(slide, kind, None if first else ts, t0 + ts, els)
         if not first and ts < 0.2:  # quick dip from the bare background, inside the scene file
             img = Image.blend(t.background(t0 + ts).convert("RGB"), img, ts / 0.2)
-        yield img
+        if first:
+            # frame 0 is already moving: sheen across the title, punch-in settle, impact shake, slow push
+            img = sheen(img, title, (ts - 0.25) / 0.9) if title else img
+            k = ease(ts / 0.45)
+            s = 1.0 + 0.12 * (1 - k) + 0.025 * max(0.0, ts - 0.45) / max(0.1, dur - 0.45)
+            sh = 0.0
+            if 0.45 <= ts < 0.7:
+                sh = 9 * math.sin((ts - 0.45) * 60) * (1 - (ts - 0.45) / 0.25)
+            img = zoom(img, max(s, 1.012) if sh else s, sh, -sh * 0.5)
+        yield progress(img, (t0 + ts) / total, dark_bg)
 
 
 def main(spec_path, out, preview_dir=None, music=None):
@@ -70,9 +130,12 @@ def main(spec_path, out, preview_dir=None, music=None):
     work = out[:-4] + "_scenes"
     os.makedirs(work, exist_ok=True)
     parts, t0 = [], 0.0
+    total = sum(d for d, _, _ in sc)
+    bg = t.background(0).convert("L").crop((0, 0, W, 40))
+    dark_bg = sum(bg.resize((W // 8, 5)).tobytes()) / (W // 8 * 5) < 140
     for i, (dur, slide, kind) in enumerate(sc):
         part = os.path.join(work, f"s{i}.mp4")
-        encode(scene_frames(t, slide, kind, dur, t0, i == 0), part)
+        encode(scene_frames(t, slide, kind, dur, t0, i == 0, total, dark_bg), part)
         parts.append(part)
         t0 += dur
     lst = os.path.join(work, "list.txt")
