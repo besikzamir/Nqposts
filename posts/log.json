@@ -198,5 +198,19 @@
     "category": "פסיכולוגיה של מסחר",
     "title": "סגרת מוקדם וזה טס?",
     "template": "velvet"
+  },
+  {
+    "date": "2026-11-29",
+    "type": "recap-carousel",
+    "category": "סיכום שבועי",
+    "title": "הנאסדק זינק 6.7% בשבוע",
+    "template": "bold_split"
+  },
+  {
+    "date": "2026-11-29",
+    "type": "recap-reel",
+    "category": "סיכום שבועי",
+    "title": "נאסדק זינק 6.7%",
+    "template": "noir_gold"
   }
 ]
