@@ -28,4 +28,4 @@ Followers flat; comment bait gone, so comments fell (36 -> 6) while saves and sh
 
 ## Standing (owner, 28.11)
 - nq_reel.py hook slams in (0.6x -> 1.1x -> 1.0 with impact shake) from frame 0. Owner wants a strong, obvious zoom: do not tone it down.
-- Recap reels can open on the owner's real TradingView screenshot via hook "image" (see 29.11 reel.json in git history); do not show the TradingView logo/splash screen.
+- Recap reels can open on the owner's real TradingView screenshot via hook "image" (example: posts/specs/2026-11-29-reel.json); do not show the TradingView logo/splash screen.
