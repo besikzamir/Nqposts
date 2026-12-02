@@ -226,5 +226,12 @@
     "category": "הודעה חשובה",
     "title": "דוח ISM ב-17:00",
     "template": "glass_aurora"
+  },
+  {
+    "date": "2026-12-02",
+    "type": "announcement-reel",
+    "category": "הודעה חשובה",
+    "title": "ISM מחר ב-17:00",
+    "template": "terminal_chart"
   }
 ]
