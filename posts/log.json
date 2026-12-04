@@ -240,5 +240,12 @@
   "category": "פסיכולוגיה של מסחר",
   "title": "הפסדת בעסקה מושלמת?",
   "template": "velvet"
+ },
+ {
+  "date": "2026-12-04",
+  "type": "announcement-reel",
+  "category": "הודעה חשובה",
+  "title": "דוח התעסוקה היום 15:30",
+  "template": "ivory_editorial"
  }
 ]
