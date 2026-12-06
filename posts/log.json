@@ -247,5 +247,19 @@
   "category": "הודעה חשובה",
   "title": "דוח התעסוקה היום 15:30",
   "template": "ivory_editorial"
+ },
+ {
+  "date": "2026-12-06",
+  "type": "recap-carousel",
+  "category": "סיכום שבועי",
+  "title": "אנבידיה צנחה 7.8% בשישי",
+  "template": "noir_gold"
+ },
+ {
+  "date": "2026-12-06",
+  "type": "recap-reel",
+  "category": "סיכום שבועי",
+  "title": "אנבידיה צנחה 7.8% בשישי",
+  "template": "ivory_editorial"
  }
 ]
