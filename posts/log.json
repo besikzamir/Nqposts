@@ -282,5 +282,12 @@
   "category": "הודעה חשובה",
   "title": "הערב: הפד מעלה ריבית?",
   "template": "velvet"
+ },
+ {
+  "date": "2026-12-10",
+  "type": "carousel",
+  "category": "פסיכולוגיה של מסחר",
+  "title": "פתחת את היום בלי תוכנית?",
+  "template": "bold_split"
  }
 ]
