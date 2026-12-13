@@ -1,31 +1,30 @@
-# Weekly insights - 2026-12-06 (week 29.11-05.12 vs 22-28.11)
+# Weekly insights - 2026-12-13 (week 06-12.12 vs 29.11-05.12)
 
-Source: Metricool brand 7803171, pulled 06.12. Reach = sum of daily account reach (not unique). Reels by publish date. Last week's numbers re-pulled today (slightly higher than in the 29.11 report).
+Source: Metricool brand 7803171, pulled 13.12. Reach = sum of daily account reach (not unique). Reels by publish date. IGEV19/IGEV30 pulled per week (the value depends on the query window).
 
-| Metric | 29.11-05.12 | 22-28.11 |
+| Metric | 06-12.12 | 29.11-05.12 |
 |---|---|---|
-| Account views (IGEV05) | 20,506 | 12,125 |
-| Account reach, sum of days (IGEV06) | 7,134 | 1,507 |
-| Followers (IGEV01) | 417 (29.11) -> 431 (05.12); +36 / -3 | 401 (22.11) -> 400 (28.11); +1 / -3 |
-| Reels: total views (IGRE23) | 1,695 (6 reels) | 4,124 (12 reels) |
-| Reels: avg 3-sec view rate | 25.5% | 24.8% |
-| Reels: avg watch time | 4.04s | 5.68s |
-| Reels: shares / saves / comments | 0 / 6 / 38 | 2 / 26 / 6 |
-| Feed saves (IGEV15) | 5 | 11 |
-| Feed shares (IGEV40) | 0 | 3 |
-| Avg reach per feed post (IGEV19, last value) | 227.75 | 167 |
-| Avg reach per reel (IGEV30, last value) | 179.17 | 200.42 |
+| Account views (IGEV05) | 9,361 | 20,924 |
+| Account reach, sum of days (IGEV06) | 2,770 | 7,208 |
+| Followers (IGEV01) | 431 (05.12) -> 437 (12.12); +10 / -5 (12.12 gained/lost empty) | 417 (29.11) -> 431 (05.12); +37 / -4 |
+| Reels: total views (IGRE23) | 1,444 (6 reels) | 1,973 (6 reels) |
+| Reels: avg 3-sec view rate | 24.7% | 24.7% |
+| Reels: avg watch time | 4.51s | 3.96s |
+| Reels: shares / saves / comments | 0 / 3 / 23 | 0 / 10 / 38 |
+| Designed reels only: avg 3-sec / watch | 20.9% / 4.32s (4 reels) | 25.9% / 3.94s (3 reels: 01, 02, 04.12) |
+| Feed saves (IGEV15) | 5 | 6 |
+| Feed shares (IGEV40) | 0 | 0 |
+| Avg reach per feed post (IGEV19) | 123.67 | 247.5 |
+| Avg reach per reel (IGEV30) | 147.33 | 212.17 |
 
-Growth this week came from outside reels: account reach x4.7 and +36 followers while reel views fell 59%. Biggest days: 29.11 (6,040 views, +8), 30.11 (5,242, +10), 01.12 (3,652, +12).
-Top reels: owner 29.11 comment-bait clip 533 views (18.3% 3-sec, 36 comments); owner 02.12 "Tradzella Recap 2026" 516 views, 32.7% 3-sec (best rate).
-Bottom: 02.12 announcement "ISM מחר ב-17:00" (terminal_chart) 91 views, 21.9%, 2.9s - second ISM announcement in two days. 04.12 NFP announcement (ivory_editorial, real 1-min chart hook) 103 views but 26.9% 3-sec and 5.65s, best watch time of the week.
-Designed reels averaged 24.8% 3-sec (last week 12.5%): the real-chart hooks roughly doubled early retention, but distribution stayed low.
-29.11 recap reel (noir_gold) does not appear in Metricool reel data.
+Top: owner clip 08.12 "שווה לנהל סיכונים או לא?" 527 views, 46.7% 3-sec (best rate on record), 6.59s. Next: owner 06.12 comment-bait 319 views but 17.6% 3-sec (22 comments, no reach lift).
+Best designed: 08.12 "3 טעויות שמחסלות חשבון פרופ" (terminal_chart) 180 views, 19.3%. 06.12 recap reel (ivory_editorial) 184 views, 25.0%.
+Bottom: 09.12 FOMC announcement "הערב: הפד מעלה ריבית?" (velvet) 89 views, 21.4%, but 5.70s watch (best designed). 11.12 "הזזת את הסטופ שוב?" (noir_gold) 145 views, 17.9% (lowest designed rate).
 
 ## Next week
-1. Keep a real chart / screen on frame 1 of every designed reel: 3-sec rate went from 12.5% to 24.8%. Next lever is reach, so put the single most surprising number in the hook (e.g. points moved, % drop), not a schedule.
-2. Do not post two announcement reels about the same event on consecutive days (01.12 ISM 249 views, 02.12 ISM again 91). One reel per event, on the day.
-3. Shares were 0 on every reel and feed shares fell 3 -> 0, feed saves 11 -> 5. Carousels need a concrete save/share reason on the cover (a checklist or numbers to keep), and owner clips (real P&L, recap) remain the top performers: aim for 2+.
+1. The one clip that broke out is the owner's own, framed as a direct yes/no question to the viewer (46.7% 3-sec vs 20.9% for designed reels). Get 2+ owner clips out, and phrase designed hooks as a direct question with a stake ("שווה ...  או לא?").
+2. Designed reel 3-sec rate fell 25.9% -> 20.9%. The two mental reels without a real chart on frame 1 scored 17.9-19.3%. Put a real chart or owner screenshot on frame 1 (this run had no market-data access, so recap/announcement reels need an owner TradingView screenshot in posts/assets).
+3. Feed reach per post halved (247.5 -> 123.7) and feed shares stayed 0. Carousel covers should carry a number or a concrete checklist people want to keep, not a question alone.
 
 ## Standing (owner, 28.11)
 - nq_reel.py hook slams in (0.6x -> 1.1x -> 1.0 with impact shake) from frame 0. Owner wants a strong, obvious zoom: do not tone it down.
