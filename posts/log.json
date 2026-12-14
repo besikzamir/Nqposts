@@ -310,5 +310,12 @@
   "category": "סיכום שבועי",
   "title": "הפד העלה, נאסדק איבד 2.5%",
   "template": "glass_aurora"
+ },
+ {
+  "date": "2026-12-14",
+  "type": "carousel",
+  "category": "פסיכולוגיה של מסחר",
+  "title": "5 בלמים נגד מסחר יתר",
+  "template": "terminal_chart"
  }
 ]
