@@ -1,4 +1,5 @@
-# NQ Trader's design system: 6 distinct luxury templates shared by posts, carousels and reels.
+# NQ Trader's design system. House style (owner, 15.12.2026): black_gold — black page, white heavy sans, gold accents.
+# The 6 earlier templates stay available by name ("template" in a spec) but are no longer picked automatically.
 # A template turns a "slide" dict into a background + animated elements, at any canvas size
 # (1080x1350 feed posts, 1080x1920 reels).
 #
@@ -754,15 +755,156 @@ class BoldSplit(Template):
         return els
 
 
-TEMPLATES = [NoirGold, IvoryEditorial, GlassAurora, TerminalChart, Velvet, BoldSplit]
+# 7 ── Black & Gold Editorial (owner's house style from 15.12.2026): pure black page, centred heavy
+# white sans, grey kicker and body, a hand-drawn gold marker underline, gold brand mark at the foot.
+# Variants change the layout, not the palette: 0 marker underline, 1 framed card with gold tag,
+# 2 gold last line between thin gold rules.
+GOLD_HI = (232, 196, 120)
+
+
+def gold_marker(w, seed=3):
+    """Two loose hand-drawn gold strokes, like a marker underline (RGBA, width w)."""
+    rnd = random.Random(seed)
+    h = 34
+    mask = Image.new("L", (w + 40, h), 0)
+    d = ImageDraw.Draw(mask)
+    for k, (y0, wid, inset) in enumerate([(12, 9, 0), (24, 6, int(w * 0.09))]):
+        ph, amp, tilt = rnd.uniform(0, 6.3), rnd.uniform(1.5, 3.0), rnd.uniform(-3, 3)
+        pts = []
+        for i in range(41):
+            x = 20 + inset + (w - inset) * i / 40
+            y = y0 + amp * math.sin(ph + i / 40 * 5.0) + tilt * (i / 40 - 0.5)
+            pts.append((x, y))
+        d.line(pts, fill=255, width=wid, joint="curve")
+        for (x, y) in (pts[0], pts[-1]):
+            d.ellipse([x - wid / 2, y - wid / 2, x + wid / 2, y + wid / 2], fill=255)
+    lay = hgrad(mask.width, h, GOLD).convert("RGBA")
+    lay.putalpha(mask)
+    return lay
+
+
+class BlackGold(Template):
+    name = "black_gold"
+    variants = [{"layout": "marker"}, {"layout": "card"}, {"layout": "rules"}]
+    margin = 100
+
+    WHITE = (246, 244, 240)
+    GREY = (150, 150, 152)
+    DIM = (112, 112, 114)
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.top = 150 if not self.reel else 330
+        self.bottom = self.H - (210 if not self.reel else 470)
+
+    def build_bg(self):
+        W, H = self.W, self.H
+        bg = Image.new("RGBA", (W, H), (8, 8, 8, 255))
+        bg.alpha_composite(glow_blob(W, H, W // 2, int(H * 0.42), int(W * 0.75), (34, 28, 18), 120))
+        bg.alpha_composite(grain(W, H, 8, self.seed))
+        # brand mark at the foot: thin gold rule, NQ TRADER'S in gold, handle in grey
+        foil = vgrad(10, 10, GOLD)
+        y = H - (150 if not self.reel else 410)
+        d = ImageDraw.Draw(bg)
+        d.line([(W // 2 - 34, y), (W // 2 + 34, y)], fill=GOLD_HI + (200,), width=2)
+        bg.alpha_composite(Text(W, ["NQ TRADER'S"], F("frank", 34, 700), foil, 36, "c", track=6).img, (0, y + 20))
+        bg.alpha_composite(Text(W, ["@nq_tradersss"], F("heebo", 26, 500), self.DIM, 30, "c").img, (0, y + 66))
+        return bg
+
+    def title_layer(self, s, kind):
+        lay_t = self.v["layout"]
+        size0 = 128 if kind == "cover" else 108
+        f, lines, size = fit(s["title"], "heebo", 900, size0, self.maxw, 3, 60)
+        lh = int(size * 1.12)
+        if lay_t == "rules" and len(lines) > 1:
+            top = self.T(lines[:-1], f, self.WHITE, lh, "c").img
+            last = self.T(lines[-1:], f, vgrad(10, 10, GOLD), lh, "c").img
+            img = Image.new("RGBA", (self.W, top.height + last.height - 8), (0, 0, 0, 0))
+            img.alpha_composite(top, (0, 0))
+            img.alpha_composite(last, (0, top.height - 8))
+            return img
+        if lay_t == "rules":
+            return self.T(lines, f, vgrad(10, 10, GOLD), lh, "c").img
+        t = self.T(lines, f, self.WHITE, lh, "c").img
+        if lay_t == "marker" or kind == "cover":
+            w = int(tl(_scr, lines[-1], f)) + 30
+            mk = gold_marker(w, self.seed + len(s["title"]))
+            img = Image.new("RGBA", (self.W, t.height + 22), (0, 0, 0, 0))
+            img.alpha_composite(t, (0, 0))
+            img.alpha_composite(mk, ((self.W - mk.width) // 2, t.height - 22))
+            return img
+        return t
+
+    def rule(self, w=90):
+        lay = Image.new("RGBA", (self.W, 12), (0, 0, 0, 0))
+        ImageDraw.Draw(lay).line([(self.W // 2 - w, 6), (self.W // 2 + w, 6)], fill=GOLD_HI + (190,), width=2)
+        return lay
+
+    def card(self, bullets, tag):
+        fb = F("heebo", 42 if not self.reel else 46, 700)
+        inner = self.maxw - 120
+        rows = []
+        for b in bullets:
+            t = Text(self.W, wrap(b, fb, inner - 50), fb, self.WHITE, int(fb.size * 1.3), "r", self.margin + 60 + 46).img
+            d = ImageDraw.Draw(t)
+            cy, x = int(fb.size * 0.72), self.W - self.margin - 60 - 14
+            d.ellipse([x - 8, cy - 8, x + 8, cy + 8], fill=GOLD_HI + (255,))
+            rows.append(t)
+        gap = 26
+        ch = 90 + sum(r.height for r in rows) + gap * (len(rows) - 1) + 60
+        lay = Image.new("RGBA", (self.W, ch + 30), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        x0, x1, y0 = self.margin, self.W - self.margin, 30
+        d.rectangle([x0, y0, x1, y0 + ch], fill=(16, 16, 16, 255), outline=(74, 70, 62, 255), width=2)
+        y = y0 + 90
+        for r in rows:
+            lay.alpha_composite(r, (0, y))
+            y += r.height + gap
+        if tag:
+            ft = F("heebo", 30, 800)
+            tw = int(tl(_scr, tag, ft)) + 44
+            tx1 = x1 - 30
+            d.rectangle([tx1 - tw, 0, tx1, 58], fill=GOLD_HI + (255,))
+            lay.alpha_composite(Text(self.W, [tag], ft, (14, 12, 8), 34, "r", self.W - tx1 + 22).img, (0, 8))
+        return lay
+
+    def blocks(self, s, kind):
+        lay_t = self.v["layout"]
+        out = []
+        if s.get("number"):
+            out.append((self.T([s["number"]], F("frank", 64, 800), vgrad(10, 10, GOLD), 64, "c").img, 0, "fade"))
+        if s.get("category") and s["category"].upper() != "NQ TRADER'S":  # brand mark already at the foot
+            if lay_t == "rules":
+                out.append((self.rule(60), 10, "fade"))
+            out.append((self.T([s["category"]], F("heebo", 36, 700), self.GREY, 42, "c").img, 14, "fade_up"))
+            if lay_t == "rules":
+                out.append((self.rule(60), 14, "fade"))
+        out.append((self.title_layer(s, kind), 30, "fade_up"))
+        if s.get("subtitle"):
+            out.append((self.tlayer(s["subtitle"], F("heebo", 46 if not self.reel else 52, 700), self.GREY, 1.3, "c"),
+                        34, "fade_up"))
+        bl = s.get("bullets") or []
+        if bl and lay_t == "card":
+            out.append((self.card(bl, s.get("label") or ("בשורה התחתונה" if kind == "cta" else None)), 44, "fade_up"))
+        elif bl:
+            fb = F("heebo", 42 if not self.reel else 46, 700)
+            for i, b in enumerate(bl):
+                out.append((self.tlayer(b, fb, self.WHITE, 1.3, "c"), 44 if i == 0 else 10, "fade_up"))
+                if i < len(bl) - 1:
+                    out.append((self.rule(26), 10, "fade"))
+        if s.get("footer"):
+            out.append((self.tlayer(s["footer"], F("heebo", 32, 600), self.DIM, 1.2, "c"), 44, "fade"))
+        return out
+
+
+TEMPLATES = [NoirGold, IvoryEditorial, GlassAurora, TerminalChart, Velvet, BoldSplit, BlackGold]
 BY_NAME = {t.name: t for t in TEMPLATES}
+HOUSE = BlackGold  # owner, 15.12.2026: every post uses the black & gold editorial style
 
 
 def pick(index, W, H, seed=7):
-    """Template + variant for a running content index, so consecutive posts never share a template."""
-    cls = TEMPLATES[index % len(TEMPLATES)]
-    variant = (index // len(TEMPLATES)) % 3
-    return cls(W, H, variant, seed)
+    """House template; the layout variant rotates with the running index so consecutive posts differ."""
+    return HOUSE(W, H, index % len(HOUSE.variants), seed)
 
 
 def make(name, W, H, variant=0, seed=7):
