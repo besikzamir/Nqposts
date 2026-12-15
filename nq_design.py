@@ -757,8 +757,8 @@ class BoldSplit(Template):
 
 # 7 ── Black & Gold Editorial (owner's house style from 15.12.2026): pure black page, centred heavy
 # white sans, grey kicker and body, a hand-drawn gold marker underline, gold brand mark at the foot.
-# Variants change the layout, not the palette: 0 marker underline, 1 framed card with gold tag,
-# 2 gold last line between thin gold rules.
+# Variants (6) change layout, alignment and vertical position, never the palette: marker underline,
+# framed card with gold tag, or gold last line between rules; centred or right-aligned; centred or high.
 GOLD_HI = (232, 196, 120)
 
 
@@ -785,7 +785,13 @@ def gold_marker(w, seed=3):
 
 class BlackGold(Template):
     name = "black_gold"
-    variants = [{"layout": "marker"}, {"layout": "card"}, {"layout": "rules"}]
+    # same palette and idea; layout, alignment (c centre / r right) and vertical position vary
+    variants = [{"layout": "marker", "al": "c", "pos": "center"},
+                {"layout": "card", "al": "r", "pos": "top"},
+                {"layout": "rules", "al": "c", "pos": "center"},
+                {"layout": "marker", "al": "r", "pos": "top"},
+                {"layout": "card", "al": "c", "pos": "center"},
+                {"layout": "rules", "al": "r", "pos": "center"}]
     margin = 100
 
     WHITE = (246, 244, 240)
@@ -796,6 +802,19 @@ class BlackGold(Template):
         super().__init__(*a, **k)
         self.top = 150 if not self.reel else 330
         self.bottom = self.H - (210 if not self.reel else 470)
+        self.al = self.v.get("al", "c")
+
+    def valign(self, kind):
+        return "top" if self.v.get("pos") == "top" and kind != "cover" else "center"
+
+    def stack(self, items, align="center"):
+        if align == "top":  # sit a little below the top edge rather than hard against it
+            self.top += 60 if not self.reel else 40
+            try:
+                return super().stack(items, align)
+            finally:
+                self.top -= 60 if not self.reel else 40
+        return super().stack(items, align)
 
     def build_bg(self):
         W, H = self.W, self.H
@@ -817,27 +836,29 @@ class BlackGold(Template):
         f, lines, size = fit(s["title"], "heebo", 900, size0, self.maxw, 3, 60)
         lh = int(size * 1.12)
         if lay_t == "rules" and len(lines) > 1:
-            top = self.T(lines[:-1], f, self.WHITE, lh, "c").img
-            last = self.T(lines[-1:], f, vgrad(10, 10, GOLD), lh, "c").img
+            top = self.T(lines[:-1], f, self.WHITE, lh, self.al).img
+            last = self.T(lines[-1:], f, vgrad(10, 10, GOLD), lh, self.al).img
             img = Image.new("RGBA", (self.W, top.height + last.height - 8), (0, 0, 0, 0))
             img.alpha_composite(top, (0, 0))
             img.alpha_composite(last, (0, top.height - 8))
             return img
         if lay_t == "rules":
-            return self.T(lines, f, vgrad(10, 10, GOLD), lh, "c").img
-        t = self.T(lines, f, self.WHITE, lh, "c").img
+            return self.T(lines, f, vgrad(10, 10, GOLD), lh, self.al).img
+        t = self.T(lines, f, self.WHITE, lh, self.al).img
         if lay_t == "marker" or kind == "cover":
             w = int(tl(_scr, lines[-1], f)) + 30
             mk = gold_marker(w, self.seed + len(s["title"]))
             img = Image.new("RGBA", (self.W, t.height + 22), (0, 0, 0, 0))
             img.alpha_composite(t, (0, 0))
-            img.alpha_composite(mk, ((self.W - mk.width) // 2, t.height - 22))
+            mx = (self.W - mk.width) // 2 if self.al == "c" else self.W - self.margin - mk.width + 20
+            img.alpha_composite(mk, (mx, t.height - 22))
             return img
         return t
 
     def rule(self, w=90):
         lay = Image.new("RGBA", (self.W, 12), (0, 0, 0, 0))
-        ImageDraw.Draw(lay).line([(self.W // 2 - w, 6), (self.W // 2 + w, 6)], fill=GOLD_HI + (190,), width=2)
+        x0, x1 = (self.W // 2 - w, self.W // 2 + w) if self.al == "c" else (self.W - self.margin - 2 * w, self.W - self.margin)
+        ImageDraw.Draw(lay).line([(x0, 6), (x1, 6)], fill=GOLD_HI + (190,), width=2)
         return lay
 
     def card(self, bullets, tag):
@@ -872,16 +893,16 @@ class BlackGold(Template):
         lay_t = self.v["layout"]
         out = []
         if s.get("number"):
-            out.append((self.T([s["number"]], F("frank", 64, 800), vgrad(10, 10, GOLD), 64, "c").img, 0, "fade"))
+            out.append((self.T([s["number"]], F("frank", 64, 800), vgrad(10, 10, GOLD), 64, self.al).img, 0, "fade"))
         if s.get("category") and s["category"].upper() != "NQ TRADER'S":  # brand mark already at the foot
             if lay_t == "rules":
                 out.append((self.rule(60), 10, "fade"))
-            out.append((self.T([s["category"]], F("heebo", 36, 700), self.GREY, 42, "c").img, 14, "fade_up"))
+            out.append((self.T([s["category"]], F("heebo", 36, 700), self.GREY, 42, self.al).img, 14, "fade_up"))
             if lay_t == "rules":
                 out.append((self.rule(60), 14, "fade"))
         out.append((self.title_layer(s, kind), 30, "fade_up"))
         if s.get("subtitle"):
-            out.append((self.tlayer(s["subtitle"], F("heebo", 46 if not self.reel else 52, 700), self.GREY, 1.3, "c"),
+            out.append((self.tlayer(s["subtitle"], F("heebo", 46 if not self.reel else 52, 700), self.GREY, 1.3, self.al),
                         34, "fade_up"))
         bl = s.get("bullets") or []
         if bl and lay_t == "card":
@@ -889,11 +910,11 @@ class BlackGold(Template):
         elif bl:
             fb = F("heebo", 42 if not self.reel else 46, 700)
             for i, b in enumerate(bl):
-                out.append((self.tlayer(b, fb, self.WHITE, 1.3, "c"), 44 if i == 0 else 10, "fade_up"))
+                out.append((self.tlayer(b, fb, self.WHITE, 1.3, self.al), 44 if i == 0 else 10, "fade_up"))
                 if i < len(bl) - 1:
                     out.append((self.rule(26), 10, "fade"))
         if s.get("footer"):
-            out.append((self.tlayer(s["footer"], F("heebo", 32, 600), self.DIM, 1.2, "c"), 44, "fade"))
+            out.append((self.tlayer(s["footer"], F("heebo", 32, 600), self.DIM, 1.2, self.al), 44, "fade"))
         return out
 
 
