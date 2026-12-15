@@ -317,5 +317,12 @@
   "category": "פסיכולוגיה של מסחר",
   "title": "5 בלמים נגד מסחר יתר",
   "template": "terminal_chart"
+ },
+ {
+  "date": "2026-12-15",
+  "type": "announcement-reel",
+  "category": "הודעה חשובה",
+  "title": "נכנס לפני ה-PPI?",
+  "template": "velvet"
  }
 ]
