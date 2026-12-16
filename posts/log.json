@@ -324,5 +324,12 @@
   "category": "הודעה חשובה",
   "title": "נכנס לפני ה-PPI?",
   "template": "velvet"
+ },
+ {
+  "date": "2026-12-16",
+  "type": "announcement-reel",
+  "category": "הודעה חשובה",
+  "title": "מבחן הצרכן היום ב-15:30",
+  "template": "black_gold"
  }
 ]
