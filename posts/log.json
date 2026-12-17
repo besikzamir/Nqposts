@@ -331,5 +331,12 @@
   "category": "הודעה חשובה",
   "title": "מבחן הצרכן היום ב-15:30",
   "template": "black_gold"
+ },
+ {
+  "date": "2026-12-17",
+  "type": "carousel",
+  "category": "פסיכולוגיה של מסחר",
+  "title": "5 שאלות שעוצרות טעות חוזרת",
+  "template": "black_gold"
  }
 ]
