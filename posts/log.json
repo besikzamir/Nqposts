@@ -345,5 +345,19 @@
   "category": "פסיכולוגיה של מסחר",
   "title": "רודף אחרי נר ירוק?",
   "template": "black_gold"
+ },
+ {
+  "date": "2026-12-20",
+  "type": "recap-carousel",
+  "category": "סיכום שבועי",
+  "title": "השבבים הזניקו את נאסדק 5.5%",
+  "template": "black_gold"
+ },
+ {
+  "date": "2026-12-20",
+  "type": "recap-reel",
+  "category": "סיכום שבועי",
+  "title": "השבבים הזניקו את נאסדק 5.5%",
+  "template": "black_gold"
  }
 ]
